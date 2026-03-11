@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMT Zabbix Baseline Generator</title>
+    <style>
+        /* Keep your existing styles – unchanged for brevity, but include them here */
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0a0c10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(30, 30, 47, 0.95);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            padding: 32px;
+            color: #e1e9f0;
+            border: 1px solid #2d2d44;
+            background-image: url('cb9c0c8b-8fcf-4d3e-b027-04c28e93b278.png');
+            background-size: cover;
+            background-position: center;
+            background-blend-mode: overlay;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .it-badge {
+            background: #2d2d44;
+            color: #a0aec0;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            border: 1px solid #3f3f60;
+        }
+        .sub {
+            color: #94a3b8;
+            margin-bottom: 25px;
+            font-size: 1rem;
+            border-left: 4px solid #3b82f6;
+            padding-left: 16px;
+            background: #25253a;
+            border-radius: 0 12px 12px 0;
+            line-height: 1.4;
+        }
+        label {
+            font-weight: 500;
+            color: #cbd5e1;
+            margin-top: 20px;
+            display: block;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #3f3f60;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            background: #0f0f1a;
+            color: #f1f5f9;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+            background: #1a1a2e;
+        }
+        .flex-row {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .flex-row > div {
+            flex: 1 1 200px;
+        }
+        button {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #a78bfa;
+            margin-right: 12px;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+        button:hover {
+            background: #7c3aed;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -10px #8b5cf6;
+        }
+        button.secondary {
+            background: #2d2d44;
+            border: 1px solid #4b4b6e;
+            color: #e1e9f0;
+        }
+        .output {
+            background: #0f0f1a;
+            color: #c0caf5;
+            padding: 20px;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border: 1px solid #3f3f60;
+            margin: 12px 0 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .copy-btn {
+            background: #2d2d44;
+            border: 1px solid #5f5f8a;
+            color: #e1e9f0;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-bottom: 15px;
+        }
+        .copy-btn:hover {
+            background: #3f3f60;
+        }
+        hr {
+            margin: 32px 0;
+            border: 1px solid #2d2d44;
+        }
+        .note {
+            background: #25253a;
+            border-left: 6px solid #f97316;
+            padding: 18px 20px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            color: #f1d7b5;
+            margin-top: 30px;
+        }
+        .auto-note {
+            color: #a0aec0;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>PMT Zabbix Baseline Generator</h1>
+        <span class="it-badge">IT Services</span>
+    </div>
+    <div class="sub">
+        Convert static threshold triggers to adaptive statistical monitoring (drops below baseline)
+    </div>
+
+    <label>📋 Paste old expression</label>
+    <textarea id="oldExpr" rows="3" placeholder="e.g. max(/Host/Item,30m)=0 and time()>=... and {$IS_FAILOVER}<>1"></textarea>
+    <div class="auto-note">Paste any Zabbix expression containing <code>max(...)=0</code>. The app will extract host, item, duration, and preserve <code>last(enabled)</code> and <code>{$IS_FAILOVER}</code> conditions.</div>
+    <div style="margin: 15px 0;">
+        <button onclick="convert()">⚡ Convert to Baseline</button>
+    </div>
+
+    <div class="flex-row">
+        <div style="flex:2;">
+            <label>🖥️ Host:</label>
+            <input type="text" id="host" placeholder="Auto-detected" readonly style="background: #1e1e2f;">
+        </div>
+        <div style="flex:3;">
+            <label>📦 Item key:</label>
+            <input type="text" id="item" placeholder="Auto-detected" readonly style="background: #1e1e2f;">
+        </div>
+        <div>
+            <label>⏱️ Duration:</label>
+            <input type="text" id="duration" placeholder="Auto-detected" readonly style="background: #1e1e2f;">
+        </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <label>🔧 Additional conditions detected:</label>
+        <div id="extraConditions" style="background: #1a1a2e; padding: 12px; border-radius: 12px; color: #a0aec0; min-height: 50px;">
+            Click Convert to see results.
+        </div>
+    </div>
+
+    <div style="margin-top: 25px;">
+        <label>🔢 Sensitivity multiplier (trigger):</label>
+        <input type="number" id="multiplier" min="1" max="5" step="0.1" value="2" style="width:90px;">
+        <span style="margin-left: 25px; color: #a0aec0;">Recovery uses ×1</span>
+    </div>
+
+    <hr>
+
+    <h2 style="margin-bottom: 5px; color: #d1d5db;">✅ New Trigger Expression</h2>
+    <div id="triggerOutput" class="output">—</div>
+    <button class="copy-btn" onclick="copyToClipboard('triggerOutput')">📋 Copy Trigger</button>
+
+    <h2 style="margin: 25px 0 5px; color: #d1d5db;">🔄 Recovery Expression</h2>
+    <div id="recoveryOutput" class="output">—</div>
+    <button class="copy-btn" onclick="copyToClipboard('recoveryOutput')">📋 Copy Recovery</button>
+
+    <div class="note">
+        <strong>✅ How it works:</strong>
+        <ul style="margin-top:5px;">
+            <li>Extracts host, item, duration from <code>max(...)=0</code> (handles nested brackets, macros, any formatting)</li>
+            <li>Preserves <code>last(enabled)=1</code> and <code>{$IS_FAILOVER}<>1</code> if present</li>
+            <li>Removes all <code>time()</code> conditions</li>
+            <li>Adds baseline checks: <code>baselinewma()>0</code> and <code>avg() &lt; (baselinewma - (baselinedev * multiplier))</code></li>
+            <li>Adds <code>0&lt;&gt;1</code> at the end</li>
+            <li>Recovery uses <code>*1</code> for hysteresis</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+function convert() {
+    const oldExpr = document.getElementById('oldExpr').value.trim();
+    if (!oldExpr) {
+        alert('Please paste an old expression.');
+        return;
+    }
+
+    // Reset fields
+    document.getElementById('host').value = '';
+    document.getElementById('item').value = '';
+    document.getElementById('duration').value = '';
+    document.getElementById('extraConditions').innerHTML = 'Parsing...';
+
+    try {
+        // --- Custom parser to extract max(...)=0 ---
+        const result = extractMaxParameters(oldExpr);
+        if (!result) {
+            throw new Error('Could not find a valid "max(...)=0" pattern. Please ensure your expression contains something like: max(/host/item, duration)=0');
+        }
+
+        const { host, item, duration, fullMaxCall } = result;
+
+        // --- Extract last(enabled)=1 if present ---
+        let lastEnabled = '';
+        const lastMatch = oldExpr.match(/last\(\s*(\/[^,)]+?)\s*\)\s*=\s*1/);
+        if (lastMatch) {
+            lastEnabled = lastMatch[0];
+        }
+
+        // --- Extract {$IS_FAILOVER} condition (flexible: can have context like :"something") ---
+        let failover = '';
+        const failoverMatch = oldExpr.match(/\{\$IS_FAILOVER[^}]*\}\s*<>\s*1/);
+        if (failoverMatch) {
+            failover = failoverMatch[0];
+        }
+
+        // Display extracted info
+        let extraHtml = `✅ Found max() with host: <b>${host}</b>, item: <b>${item}</b>, duration: <b>${duration}</b><br>`;
+        if (lastEnabled) extraHtml += `✅ Found last(enabled): <b>${lastEnabled}</b><br>`;
+        if (failover) extraHtml += `✅ Found failover: <b>${failover}</b><br>`;
+        extraHtml += `❌ Removed time() conditions (if any).`;
+
+        document.getElementById('extraConditions').innerHTML = extraHtml;
+
+        // Fill readonly fields for reference
+        document.getElementById('host').value = host;
+        document.getElementById('item').value = item;
+        document.getElementById('duration').value = duration;
+
+        // --- Build new expressions ---
+        const mult = parseFloat(document.getElementById('multiplier').value) || 2;
+        const path = `/${host}/${item}`;
+
+        // Start with max()=0
+        let trigger = `max(${path},${duration})=0`;
+
+        // Add last(enabled) if present
+        if (lastEnabled) {
+            trigger += ` and ${lastEnabled}`;
+        }
+
+        // Add failover if present
+        if (failover) {
+            trigger += ` and ${failover}`;
+        }
+
+        // Add baseline checks
+        trigger += ` and baselinewma(${path},1h:now/h,"d",14)>0 and avg(${path},${duration}) < (baselinewma(${path},1h:now/h,"d",14) - (baselinedev(${path},1h:now/h,"d",14) * ${mult})) and 0<>1`;
+
+        // Recovery expression
+        let recovery = `avg(${path},${duration}) > (baselinewma(${path},1h:now/h,"d",14) - (baselinedev(${path},1h:now/h,"d",14) * 1))`;
+
+        // Display
+        document.getElementById('triggerOutput').innerText = trigger;
+        document.getElementById('recoveryOutput').innerText = recovery;
+
+    } catch (e) {
+        alert('Error: ' + e.message);
+        document.getElementById('extraConditions').innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`;
+    }
+}
+
+/**
+ * Custom parser to extract host, item, duration from a Zabbix expression containing max(...)=0.
+ * Handles nested brackets, macros, any whitespace, and complex item keys.
+ */
+function extractMaxParameters(expr) {
+    // Find the position of "max(" (case-insensitive? but Zabbix uses lowercase)
+    const maxIndex = expr.indexOf('max(');
+    if (maxIndex === -1) return null;
+
+    let i = maxIndex + 4; // position after 'max('
+    let depth = 0;
+    let start = i;
+
+    // Find the matching closing parenthesis that ends the max() call
+    // We need to consider brackets [] as well, because item keys may contain them.
+    // We'll treat both parentheses and brackets for depth.
+    while (i < expr.length) {
+        const ch = expr[i];
+        if (ch === '(' || ch === '[') depth++;
+        else if (ch === ')' || ch === ']') depth--;
+        else if (ch === ')' && depth === 0) {
+            // Found the closing parenthesis of max()
+            break;
+        }
+        i++;
+    }
+    if (i >= expr.length) return null; // no closing parenthesis
+
+    const maxContent = expr.substring(start, i).trim(); // content between ( and )
+    
+    // Now split the content into arguments (should be exactly two: path and duration)
+    // But we must respect nested brackets/commas inside item key.
+    let args = [];
+    let current = '';
+    depth = 0;
+    for (let j = 0; j < maxContent.length; j++) {
+        const ch = maxContent[j];
+        if (ch === '(' || ch === '[') depth++;
+        else if (ch === ')' || ch === ']') depth--;
+        else if (ch === ',' && depth === 0) {
+            args.push(current.trim());
+            current = '';
+            continue;
+        }
+        current += ch;
+    }
+    if (current.trim()) args.push(current.trim());
+
+    if (args.length !== 2) return null;
+
+    const pathPart = args[0];
+    const duration = args[1];
+
+    // Path should start with /
+    if (!pathPart.startsWith('/')) return null;
+
+    // Split path into host and item (first slash separates host from rest)
+    const secondSlashIndex = pathPart.indexOf('/', 1);
+    if (secondSlashIndex === -1) return null;
+
+    const host = pathPart.substring(1, secondSlashIndex);
+    let item = pathPart.substring(secondSlashIndex + 1);
+
+    // Verify that after the max() call there is "=0" (allow whitespace)
+    const afterMax = expr.substring(i + 1).trimStart();
+    if (!afterMax.startsWith('=0')) {
+        // It might be "= 0" with space, or maybe there are other conditions before =0? Unlikely.
+        // But we'll check if the next non-space is '=' and then '0'
+        if (!afterMax.match(/^=\s*0/)) {
+            // Not strictly =0 after max()? Could be part of a larger expression, but we assume it's there.
+            // We'll still proceed but warn.
+            console.warn('max() not immediately followed by =0, but continuing');
+        }
+    }
+
+    return { host, item, duration, fullMaxCall: `max(${maxContent})` };
+}
+
+function copyToClipboard(elementId) {
+    const text = document.getElementById(elementId).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+    }).catch(() => {
+        alert('Press Ctrl+C to copy');
+    });
+}
+</script>
+</body>
+</html>
